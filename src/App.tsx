@@ -1,6 +1,7 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Check, X } from "lucide-react";
 import { useRef, useState } from "react";
+import { useMusignScroll } from "./useMusignScroll";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -61,6 +62,9 @@ const MOODS: RoomMood[] = [
 ];
 
 export default function App() {
+  useMusignScroll();
+  const { scrollYProgress: pageProgress } = useScroll();
+  const progressScale = useSpring(pageProgress, { stiffness: 120, damping: 26, restDelta: 0.001 });
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -85,6 +89,10 @@ export default function App() {
       className="relative min-h-screen transition-colors duration-700"
       style={{ backgroundColor: mood.bg, color: mood.ink }}
     >
+      <motion.div
+        style={{ scaleX: progressScale }}
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-[#E8430E]"
+      />
       <div className="monograph-grain pointer-events-none fixed inset-0 z-50 opacity-[0.025] mix-blend-multiply" />
 
       <header
